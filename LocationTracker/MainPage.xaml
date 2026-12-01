@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="LocationTracker.MainPage"
+             Title="Location Tracker" SafeAreaEdges="Container" BackgroundColor="#281A48">
+    <ContentPage.Resources>
+        <Color x:Key="Ink">#271A3E</Color>
+        <Color x:Key="MutedInk">#615771</Color>
+        <Color x:Key="Accent">#5735A2</Color>
+        <Color x:Key="Paper">#FBF9FF</Color>
+        <Style TargetType="Button">
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="MinimumHeightRequest" Value="48" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="Padding" Value="12,8" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid x:Name="Screen" ColumnDefinitions="*,Auto" RowDefinitions="Auto,*,Auto" SizeChanged="OnScreenSizeChanged">
+        <Grid Grid.ColumnSpan="2" Padding="22,13,20,16" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <VerticalStackLayout Spacing="3">
+                <Label Text="Location Tracker" TextColor="White" FontSize="25" FontAttributes="Bold"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="Your location history" TextColor="#E1D6F3" FontSize="13" />
+            </VerticalStackLayout>
+            <Border Grid.Column="1" Padding="10,6" VerticalOptions="Center" Stroke="#624D84"
+                    StrokeShape="RoundRectangle 15" BackgroundColor="#39265B">
+                <HorizontalStackLayout Spacing="6">
+                    <BoxView x:Name="StateDot" WidthRequest="7" HeightRequest="7" CornerRadius="4"
+                             Color="#C3ACE9" VerticalOptions="Center" InputTransparent="True" />
+                    <Label x:Name="StateText" Text="Loading" TextColor="#F5EDFF" FontSize="12"
+                           FontAttributes="Bold" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="MapFrame" Grid.Row="1" Grid.ColumnSpan="2" BackgroundColor="#E6ECEE" IsClippedToBounds="True">
+            <Grid x:Name="MapHost" />
+
+            <Grid Margin="16,14,16,0" ColumnDefinitions="*,Auto" ColumnSpacing="10" VerticalOptions="Start">
+                <Border Padding="12,8" Stroke="#DED7EC" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{StaticResource Paper}" HorizontalOptions="Start">
+                    <VerticalStackLayout Spacing="2">
+                        <Label x:Name="MapTitle" Text="My history" FontAttributes="Bold" FontSize="14" TextColor="{StaticResource Ink}" />
+                        <Label x:Name="MapDescription" FontSize="11" TextColor="{StaticResource MutedInk}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Button x:Name="FitButton" Grid.Column="1" Text="Fit map" BackgroundColor="{StaticResource Paper}"
+                        TextColor="{StaticResource Ink}" BorderColor="#DED7EC" BorderWidth="1"
+                        Clicked="OnFitClicked" AutomationId="FitMap" />
+            </Grid>
+
+            <Border x:Name="EmptyState" Margin="28" MaximumWidthRequest="300" Padding="18,14"
+                    VerticalOptions="Center" HorizontalOptions="Center" IsVisible="False"
+                    Stroke="#DED7EC" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource Paper}">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="No locations yet" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource Ink}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Start tracking to build your heat map, or view the park map."
+                           FontSize="13" TextColor="{StaticResource MutedInk}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border x:Name="MapCredit" Margin="9" Padding="6,4" VerticalOptions="End" HorizontalOptions="Start"
+                    StrokeThickness="0" StrokeShape="RoundRectangle 5" BackgroundColor="#F2FFFFFF" IsVisible="False">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnMapCreditTapped" />
+                </Border.GestureRecognizers>
+                <Label Text="© OpenStreetMap contributors" FontSize="11" TextColor="#33443C" />
+            </Border>
+        </Grid>
+
+        <ScrollView x:Name="SummaryPanel" Grid.Row="2" Grid.ColumnSpan="2" BackgroundColor="{StaticResource Paper}">
+            <VerticalStackLayout Padding="20,14,20,11" Spacing="10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label Text="Location density" FontSize="19" FontAttributes="Bold" TextColor="{StaticResource Ink}"
+                           SemanticProperties.HeadingLevel="Level2" VerticalOptions="Center" />
+                    <Button x:Name="ClearButton" Grid.Column="1" Text="Clear history" FontSize="12" MinimumHeightRequest="44"
+                            Padding="6,0" BackgroundColor="Transparent" TextColor="{StaticResource Accent}"
+                            Clicked="OnClearClicked" AutomationId="ClearHistory" />
+                </Grid>
+
+                <Grid RowDefinitions="7,Auto" ColumnDefinitions="*,*" RowSpacing="4"
+                      SemanticProperties.Description="Density legend. Blue marks fewer fixes and yellow marks more fixes.">
+                    <Border Grid.ColumnSpan="2" StrokeThickness="0" StrokeShape="RoundRectangle 4">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#729AFF" Offset="0" />
+                                <GradientStop Color="#7655E1" Offset="0.31" />
+                                <GradientStop Color="#B436AA" Offset="0.56" />
+                                <GradientStop Color="#EE5E68" Offset="0.77" />
+                                <GradientStop Color="#FAD567" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Label Grid.Row="1" Text="Fewer fixes" FontSize="11" TextColor="{StaticResource MutedInk}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="More fixes" FontSize="11" TextColor="{StaticResource MutedInk}"
+                           HorizontalTextAlignment="End" />
+                </Grid>
+
+                <Label x:Name="DetailText" FontSize="13" TextColor="{StaticResource MutedInk}" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="9">
+                    <Button x:Name="TrackingButton" Text="Start tracking" BackgroundColor="{StaticResource Accent}" TextColor="White"
+                            Clicked="OnTrackingClicked" AutomationId="TrackLocation" />
+                    <Button x:Name="SampleButton" Grid.Column="1" Text="View park map" BackgroundColor="#F0E9FA"
+                            TextColor="{StaticResource Ink}" Clicked="OnSampleClicked" AutomationId="ToggleSample" />
+                </Grid>
+
+                <Label x:Name="NoticeText" Text="Locations stay on this device." FontSize="11"
+                       TextColor="{StaticResource MutedInk}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
